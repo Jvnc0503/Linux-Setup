@@ -1,0 +1,5 @@
+com.stremio.Stremio
+it.mijorus.gearlever
+org.fooyin.fooyin
+org.freac.freac
+us.zoom.Zoom
