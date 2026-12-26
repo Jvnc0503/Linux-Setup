@@ -24,3 +24,27 @@ sudo systemctl enable --now cpupower-cap.service
 cpupower frequency-info
 cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq
 ```
+## SCX Scheduler
+Using Pika's native gaming performance daemon `falcond`
+
+1. Open the configuration file with root privileges:
+
+```bash
+sudo nano /etc/falcond/config.conf
+```
+
+2. Update the scx_sched and scx_sched_props lines. For example, to use bpfland with default settings:
+
+```toml
+enable_performance_mode = true
+scx_sched = bpfland
+scx_sched_props = default
+vcache_mode = none
+profile_mode = none
+```
+
+3. Restart the falcond service
+
+```bash
+sudo systemctl restart falcond
+```
