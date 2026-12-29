@@ -21,27 +21,34 @@ sudo tee /usr/local/bin/ec-boost-reset.sh > /dev/null <<'EOF'
 #!/bin/bash
 
 PROFILE_FILE="/sys/firmware/acpi/platform_profile"
-CYCLE_SECONDS=270
+CYCLE_SECONDS=120
 last_cycle=0
 
+echo "ec-boost-reset started (cycle=${CYCLE_SECONDS}s)"
+
 while true; do
-    profile="$(cat "$PROFILE_FILE" 2>/dev/null || echo unknown)"
-    now=$(date +%s)
+    read -r profile < "$PROFILE_FILE" 2>/dev/null || profile="unknown"
+    now=$EPOCHSECONDS
 
     if [ "$profile" = "performance" ]; then
-        if [ "$last_cycle" -eq 0 ]; then
+        if (( last_cycle == 0 )); then
             last_cycle=$now
-        elif [ $((now - last_cycle)) -ge "$CYCLE_SECONDS" ]; then
-            echo balanced > "$PROFILE_FILE"
-            sleep 0.3
-            echo performance > "$PROFILE_FILE"
+            echo "Detected performance mode; timer started"
+        elif (( now - last_cycle >= CYCLE_SECONDS )); then
+            echo "Cycling profile: balanced -> performance"
+            printf 'balanced\n' > "$PROFILE_FILE"
+            sleep 0.5
+            printf 'performance\n' > "$PROFILE_FILE"
             last_cycle=$now
         fi
     else
+        if (( last_cycle != 0 )); then
+            echo "Left performance mode ($profile); timer reset"
+        fi
         last_cycle=0
     fi
 
-    sleep 15
+    sleep 20
 done
 EOF
 sudo chmod +x /usr/local/bin/ec-boost-reset.sh
